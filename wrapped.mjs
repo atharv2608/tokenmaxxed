@@ -44,10 +44,10 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 // Big tilted stat stickers: [value, label, joke]. An empty joke shows the label alone.
 export function stickers(b) {
   return [
-    [`≈${compact(Math.round(b.output / 10))}`, "lines AI wrote for you", ""], // ponytail: ~10 tokens per line of code
+    b.models[0] && [pct(b.models[0].share), `of it with ${b.models[0].name}`, b.models[0].share >= 0.5 ? "relationship status: it's complicated" : "commitment issues: confirmed"],
     b.cost > 0 ? [`$${compact(Math.round(b.cost))}`, "in API value", "your cloud bill sends regards"] : [pct(b.cached / b.total), "cache hits", "you mostly re-read your context"],
     [pct(b.weekend / b.total), "of it on weekends", b.weekend / b.total >= 0.1 ? "work-life balance: deprecated" : "you touch grass. respect."],
-  ];
+  ].filter(Boolean);
 }
 
 
@@ -112,9 +112,9 @@ function findChrome() {
 
 function html(w, b, year) {
   const tilt = [[-2.5, 0, "#1ed760"], [1.8, 70, "#f8d93c"], [-1.2, 24, "#ff5ec8"]];
-  const wall = `<div class="stickers">${stickers(b).map(([v, label, joke], i) => `<div class="st" style="transform:rotate(${tilt[i][0]}deg);margin-left:${tilt[i][1]}px;background:${tilt[i][2]}"><b class="c">${v}</b><span><em>${label}</em>${joke}</span></div>`).join("")}</div>`;
+  const wall = `<div class="stickers">${stickers(b).map(([v, label, joke], i) => `<div class="st" style="transform:rotate(${tilt[i][0]}deg);margin-left:${tilt[i][1]}px;background:${tilt[i][2]}"><b class="c">${v}</b><span><em>${esc(label)}</em>${joke}</span></div>`).join("")}</div>`;
   const list = (items) =>
-    items.map((x, i) => `<li><em>${i + 1}</em><span>${esc(x.name)}</span>${i === 0 ? ` <small>${Math.round(x.share * 100)}%</small>` : ""}</li>`).join("");
+    items.map((x, i) => `<li><em>${i + 1}</em><span>${esc(x.name)}</span></li>`).join("");
   const topDay = w.top.days[0];
   const dayLabel = topDay ? `${MONTHS[+topDay.day.slice(5, 7) - 1]} ${+topDay.day.slice(8, 10)}` : "–";
   const s = w.longest_streak;

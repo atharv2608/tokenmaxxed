@@ -2,7 +2,7 @@
 
 > Your year in AI tokens. Were you tokenmaxxing?
 
-A year-in-review image of your AI coding usage, in one command: total tokens, tokens per month, top models, busiest weekday, peak hour, conversations, longest streak, biggest day and top tool. It also adds a few engineering jokes: your token total in Linux kernels, a job-title "rank", stat stickers (lines AI wrote, API value, weekend share), and one-line quips for your busiest day and peak hour. You get a 1080×1920 PNG that's ready for a story.
+A year-in-review image of your AI coding usage, in one command: total tokens, tokens per month, top models, busiest weekday, peak hour, conversations, longest streak, biggest day and top tool. It also adds a few engineering jokes: your token total in Linux kernels, a job-title "rank", stat stickers (your top model's share, API value, weekend share), and one-line quips for your busiest day and peak hour. You get a 1080×1920 PNG that's ready for a story.
 
 ```bash
 npx tokenmaxxed
