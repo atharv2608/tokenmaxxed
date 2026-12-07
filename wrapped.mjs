@@ -39,22 +39,39 @@ export const hourQuip = (h) => (h < 5 ? "3 AM prod-incident energy" : h < 9 ? "e
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const tokensOf = (r) => (Number.isFinite(r.billable_total_tokens) ? r.billable_total_tokens : Number.isFinite(r.total_tokens) ? r.total_tokens : 0);
 
-// Local-time breakdowns the built-in aggregator doesn't give: months, weekdays, peak hour, merged model names.
+const pct = (x) => `${Math.round(x * 100)}%`;
+
+// Big tilted stat stickers: [value, label, joke]. An empty joke shows the label alone.
+export function stickers(b) {
+  return [
+    [`≈${compact(Math.round(b.output / 10))}`, "lines AI wrote for you", ""], // ponytail: ~10 tokens per line of code
+    b.cost > 0 ? [`$${compact(Math.round(b.cost))}`, "in API value", "your cloud bill sends regards"] : [pct(b.cached / b.total), "cache hits", "you mostly re-read your context"],
+    [pct(b.weekend / b.total), "of it on weekends", b.weekend / b.total >= 0.1 ? "work-life balance: deprecated" : "you touch grass. respect."],
+  ];
+}
+
+
+// Local-time breakdowns the built-in aggregator doesn't give: weekdays, peak hour, merged model names, and the sticker inputs.
 export function breakdowns(rows, year) {
-  const months = Array(12).fill(0), weekdays = Array(7).fill(0), hours = Array(24).fill(0), models = new Map();
+  const weekdays = Array(7).fill(0), hours = Array(24).fill(0), models = new Map();
+  let total = 0, cached = 0, output = 0, cost = 0;
   for (const r of rows) {
     const d = new Date(r.hour_start);
     if (d.getFullYear() !== year) continue;
     const t = tokensOf(r);
-    months[d.getMonth()] += t;
+    total += t;
+    cached += r.cached_input_tokens || 0;
+    output += r.output_tokens || 0;
+    cost += Number(r.total_cost_usd) || 0;
     weekdays[d.getDay()] += t;
     hours[d.getHours()] += t;
     if (r.model && r.model !== "unknown") models.set(prettyModel(r.model), (models.get(prettyModel(r.model)) || 0) + t);
   }
-  const total = months.reduce((a, b) => a + b, 0) || 1;
   const top = (arr) => arr.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]);
   return {
-    months,
+    total, cached, output, cost,
+    weekend: weekdays[0] + weekdays[6],
+    night: hours[23] + hours[0] + hours[1] + hours[2] + hours[3] + hours[4],
     busiestDay: top(weekdays)[0][0],
     peakHour: top(hours)[0][0],
     models: [...models].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, v]) => ({ name, share: v / total })),
@@ -93,17 +110,9 @@ function findChrome() {
   return null;
 }
 
-function html(w, b, year, isCurrentYear) {
-  const max = Math.max(...b.months) || 1;
-  const peak = b.months.indexOf(max);
-  const nowMonth = new Date().getMonth();
-  const bars = b.months
-    .map((v, i) => {
-      const color = i === peak ? "#ff5ec8" : isCurrentYear && i === nowMonth ? "#535353" : "#1ed760";
-      const label = i === peak ? `<b class="c">${compact(v)} · peak</b>` : "";
-      return `<div class="bar" style="height:${Math.max(2, (v / max) * 100)}%;background:${color}">${label}<i>${MONTHS[i][0]}</i></div>`;
-    })
-    .join("");
+function html(w, b, year) {
+  const tilt = [[-2.5, 0, "#1ed760"], [1.8, 70, "#f8d93c"], [-1.2, 24, "#ff5ec8"]];
+  const wall = `<div class="stickers">${stickers(b).map(([v, label, joke], i) => `<div class="st" style="transform:rotate(${tilt[i][0]}deg);margin-left:${tilt[i][1]}px;background:${tilt[i][2]}"><b class="c">${v}</b><span><em>${label}</em>${joke}</span></div>`).join("")}</div>`;
   const list = (items) =>
     items.map((x, i) => `<li><em>${i + 1}</em><span>${esc(x.name)}</span>${i === 0 ? ` <small>${Math.round(x.share * 100)}%</small>` : ""}</li>`).join("");
   const topDay = w.top.days[0];
@@ -125,27 +134,28 @@ h1{font-size:180px;line-height:.86;margin-top:36px}
 h1 span{color:#ff5ec8}
 .sub{font-size:40px;font-weight:600;margin-top:18px;color:#f2f2f2;line-height:1.35}
 .sub b{color:#1ed760}
-.bars{display:flex;align-items:flex-end;gap:14px;height:180px;margin-top:74px}
 .big{font-size:64px;line-height:1}
 .col h3+.big{margin-top:-8px}
 .quip{font-size:26px;font-weight:600;color:#ff5ec8;margin:6px 0 22px;white-space:nowrap}
 .mono{font-family:Menlo,Consolas,monospace;font-size:24px}
-.bar{flex:1;border-radius:14px 14px 6px 6px;position:relative}
-.bar i{position:absolute;bottom:-40px;left:0;right:0;text-align:center;font-style:normal;font-size:22px;font-weight:700;color:#b3b3b3}
-.bar b{position:absolute;top:-46px;left:50%;transform:translateX(-50%);font-size:30px;white-space:nowrap}
-.cols{display:flex;gap:56px;margin-top:62px}
+.stickers{margin-top:44px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.st{display:flex;align-items:center;gap:26px;padding:12px 40px 12px 30px;border-radius:999px;color:#121212;box-shadow:0 10px 0 rgba(0,0,0,.35)}
+.st b{font-size:70px;line-height:1}
+.st span{font-size:24px;font-weight:600;line-height:1.25}
+.st em{display:block;font-style:normal;font-weight:800;font-size:28px}
+.cols{display:flex;gap:56px;margin-top:46px}
 .col{flex:1;min-width:0}
 .col h3{font-size:30px;font-weight:700;color:#b3b3b3;margin-bottom:20px}
 .col li{list-style:none;display:flex;gap:18px;align-items:baseline;font-size:38px;font-weight:700;line-height:1.38;white-space:nowrap}
 .col li span{overflow:hidden;text-overflow:ellipsis}
 .col li em{font-style:normal;color:#b3b3b3;width:28px;font-size:32px;flex:none}
 .col li small{font-size:24px;color:#ff5ec8;font-weight:600}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}
 .card{border-radius:28px;padding:24px 32px;overflow:hidden}
 .card p{font-size:26px;font-weight:700;opacity:.8}
 .card div{font-size:68px;line-height:1;margin-top:10px;white-space:nowrap}
 .card span{font-size:24px;font-weight:600;opacity:.85;white-space:nowrap}
-.foot{position:absolute;left:80px;right:80px;bottom:52px;font-size:26px;font-weight:700;color:#b3b3b3}
+.foot{position:absolute;left:80px;right:80px;bottom:44px;font-size:26px;font-weight:700;color:#b3b3b3}
 </style></head><body>
 <div class="blob" style="width:760px;height:760px;background:#ff5ec8;right:-300px;top:-260px;opacity:.9"></div>
 <div class="blob" style="width:420px;height:420px;background:#1ed760;right:-90px;top:-70px"></div>
@@ -154,7 +164,7 @@ h1 span{color:#ff5ec8}
   <span class="tag">${year} WRAPPED</span>
   <h1 class="c">${compact(w.totals.tokens)}<br><span>tokens.</span></h1>
   <p class="sub">That's ${kernels(w.totals.tokens)} worth of tokens.<br>Rank: <b>${rank(w.totals.tokens)}</b></p>
-  <div class="bars">${bars}</div>
+  ${wall}
   <div class="cols">
     <div class="col"><h3>Top models</h3><ul>${list(b.models)}</ul></div>
     <div class="col">
@@ -191,6 +201,9 @@ async function main() {
   }
 
   const rows = loadRows();
+  const pricing = require("tokentracker-cli/src/lib/pricing"); // same price list the Token Tracker dashboard uses
+  await pricing.ensurePricingLoaded().catch(() => {}); // falls back to its bundled snapshot offline
+  for (const r of rows) r.total_cost_usd = pricing.computeRowCost(r);
   const { aggregateWrapped } = require("tokentracker-cli/src/lib/wrapped-aggregator");
   const w = aggregateWrapped(rows, { year });
   if (!w.totals.tokens) {
@@ -199,7 +212,7 @@ async function main() {
   }
 
   const page = join(mkdtempSync(join(tmpdir(), "tokenmaxxed-")), "wrapped.html");
-  writeFileSync(page, html(w, breakdowns(rows, year), year, year === new Date().getFullYear()));
+  writeFileSync(page, html(w, breakdowns(rows, year), year));
 
   const chrome = findChrome();
   if (!chrome) {
