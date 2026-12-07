@@ -2,7 +2,7 @@
 
 > Your year in AI tokens. Were you tokenmaxxing?
 
-A year-in-review image of your AI coding usage, in one command: total tokens, tokens per month, top models, busiest weekday, peak hour, conversations, longest streak, biggest day and top tool. It also adds a few engineering jokes: your token total in Linux kernels, a job-title "rank", stat stickers (your top model's share, API value, weekend share), and one-line quips for your busiest day and peak hour. You get a 1080×1920 PNG that's ready for a story.
+A year-in-review image of your AI coding usage, in one command: total tokens, top models, busiest weekday, peak hour, conversations, longest streak, biggest day and top tool. It also adds a few engineering jokes: your token total in Linux kernels, a job-title "rank", stat stickers (your top model's share, API value, weekend share), and one-line quips for your busiest day and peak hour. You get a 1080×1920 PNG that's ready for a story.
 
 ```bash
 npx tokenmaxxed
@@ -39,7 +39,6 @@ The tool runs `tokentracker sync` (pinned to an exact, reviewed version of `toke
 ## Caveats
 
 - Claude Code deletes transcripts older than 30 days unless you raise `cleanupPeriodDays` in `~/.claude/settings.json`. If you never ran Token Tracker before, months older than that can look empty.
-- The current month is grey because it's still in progress.
 
 ## Develop
 
