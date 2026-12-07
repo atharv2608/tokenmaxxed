@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { compact, prettyModel, toolName, breakdowns, kernels, rank } from "./wrapped.mjs";
+
+assert.equal(compact(18_481_174_039), "18.5B");
+assert.equal(compact(959_076_815), "959M");
+assert.equal(compact(61_100_000), "61.1M");
+assert.equal(prettyModel("claude-opus-5-5"), "Opus 5.5");
+assert.equal(prettyModel("claude-4.5-opus-high-thinking"), "Opus 4.5");
+assert.equal(prettyModel("claude-4-sonnet"), "Sonnet 4");
+assert.equal(prettyModel("claude-fable-5"), "Fable 5");
+assert.equal(prettyModel("gpt-5.3-codex"), "GPT-5.3 Codex");
+assert.equal(toolName("claude"), "Claude Code");
+assert.equal(toolName("windsurf"), "Windsurf");
+
+const at = (iso, model, t) => ({ hour_start: new Date(iso).toISOString(), model, billable_total_tokens: t });
+const b = breakdowns(
+  [at("2026-03-04T10:00", "claude-opus-5-5", 300), at("2026-03-04T11:00", "claude-opus-5-5-high", 100), at("2026-11-06T10:00", "claude-4-sonnet", 600), at("2025-12-31T10:00", "claude-4-sonnet", 9999)],
+  2026,
+);
+assert.equal(b.months[2], 400);
+assert.equal(b.months[10], 600);
+assert.equal(b.months.reduce((a, c) => a + c), 1000, "other years are excluded");
+assert.deepEqual(b.models.map((m) => m.name), ["Sonnet 4", "Opus 5.5"], "Opus variants merge, -high dropped");
+assert.equal(b.busiestDay, 5, "Friday");
+assert.equal(b.peakHour, 10);
+assert.equal(kernels(18.5e9), "≈46 Linux kernels'");
+assert.equal(kernels(61e6), "≈15% of a Linux kernel's");
+assert.equal(rank(18.5e9), "Principal Token Furnace");
+assert.equal(rank(5e6), "Junior Prompt Intern");
+console.log("ok");

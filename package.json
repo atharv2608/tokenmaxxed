@@ -1,0 +1,42 @@
+{
+  "name": "tokenmaxxed",
+  "version": "1.0.0",
+  "description": "Your year in AI tokens, tokenmaxxed: a Wrapped-style card of your AI coding usage in one command.",
+  "keywords": [
+    "wrapped",
+    "tokens",
+    "claude-code",
+    "codex",
+    "cursor",
+    "ai",
+    "year-in-review",
+    "cli"
+  ],
+  "homepage": "https://github.com/atharv2608/tokenmaxxed#readme",
+  "bugs": "https://github.com/atharv2608/tokenmaxxed/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atharv2608/tokenmaxxed.git"
+  },
+  "license": "MIT",
+  "author": "Atharv Lingayat (https://github.com/atharv2608)",
+  "type": "module",
+  "bin": {
+    "tokenmaxxed": "wrapped.mjs"
+  },
+  "files": [
+    "wrapped.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node wrapped.mjs",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "tokentracker-cli": "~0.96.1"
+  }
+}
