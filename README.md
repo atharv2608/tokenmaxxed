@@ -8,7 +8,7 @@ A year-in-review image of your AI coding usage, in one command: total tokens, to
 npx tokenmaxxed
 ```
 
-(Not on npm yet? Run it straight from GitHub: `npx github:atharv2608/tokenmaxxed`.)
+(Or run the latest code straight from GitHub: `npx github:atharv2608/tokenmaxxed`.)
 
 You don't need anything set up first. The command installs [Token Tracker](https://github.com/xiufengsun/TokenTracker) (`tokentracker-cli`) as a dependency. Token Tracker reads the usage logs that Claude Code, Codex, Cursor, Gemini CLI and other tools already keep on your machine.
 
