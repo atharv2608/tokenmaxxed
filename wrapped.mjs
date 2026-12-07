@@ -31,20 +31,21 @@ export function prettyModel(id) {
 export const toolName = (s) => TOOLS[s] || s[0].toUpperCase() + s.slice(1);
 
 // --- jokes -----------------------------------------------------------------
-const KERNEL_TOKENS = 4e8; // ponytail: ~40M lines of Linux × ~10 tokens/line; a vibe, not a benchmark
-export const kernels = (t) => (t >= KERNEL_TOKENS ? `≈${Math.round(t / KERNEL_TOKENS).toLocaleString("en-US")} Linux kernels'` : `≈${Math.max(1, Math.round((t / KERNEL_TOKENS) * 100))}% of a Linux kernel's`);
+export const status = (t) => (t >= 1e10 ? "the GPUs know you by name" : t >= 1e9 ? "AI asks you for advice" : t >= 1e8 ? "it's a lifestyle" : t >= 1e7 ? "it's a habit" : "just browsing");
 export const rank = (t) => (t >= 1e10 ? "Principal Token Furnace" : t >= 1e9 ? "Staff Prompt Engineer" : t >= 1e8 ? "Senior Vibe Coder" : t >= 1e7 ? "Mid-level Prompt Whisperer" : "Junior Prompt Intern");
 const DAY_QUIPS = ["touching grass: deprecated", "sprint planning? just ship it", "deep work, fully compiled", "mid-sprint panic mode", "shipping before the freeze", "deploying on a Friday. bold.", "weekend side-quest arc"];
 export const hourQuip = (h) => (h < 5 ? "3 AM prod-incident energy" : h < 9 ? "early bird gets the cache hit" : h < 12 ? "coffee-driven development" : h < 15 ? "post-lunch refactor hours" : h < 19 ? "one more prompt, then logoff" : "night-shift debugger");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const tokensOf = (r) => (Number.isFinite(r.billable_total_tokens) ? r.billable_total_tokens : Number.isFinite(r.total_tokens) ? r.total_tokens : 0);
 
+// Top-model share in 25% stages.
+const LOVE = ["commitment issues: confirmed", "relationship status: situationship", "relationship status: it's complicated", "relationship status: married, no prenup"];
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 // Big tilted stat stickers: [value, label, joke]. An empty joke shows the label alone.
 export function stickers(b) {
   return [
-    b.models[0] && [pct(b.models[0].share), `of it with ${b.models[0].name}`, b.models[0].share >= 0.5 ? "relationship status: it's complicated" : "commitment issues: confirmed"],
+    b.models[0] && [pct(b.models[0].share), `of it with ${b.models[0].name}`, LOVE[Math.min(3, Math.floor(b.models[0].share * 4))]],
     b.cost > 0 ? [`$${compact(Math.round(b.cost))}`, "in API value", "your cloud bill sends regards"] : [pct(b.cached / b.total), "cache hits", "you mostly re-read your context"],
     [pct(b.weekend / b.total), "of it on weekends", b.weekend / b.total >= 0.1 ? "work-life balance: deprecated" : "you touch grass. respect."],
   ].filter(Boolean);
@@ -163,7 +164,7 @@ h1 span{color:#ff5ec8}
 <div class="wrap">
   <span class="tag">${year} WRAPPED</span>
   <h1 class="c">${compact(w.totals.tokens)}<br><span>tokens.</span></h1>
-  <p class="sub">That's ${kernels(w.totals.tokens)} worth of tokens.<br>Rank: <b>${rank(w.totals.tokens)}</b></p>
+  <p class="sub">AI status: <b>${status(w.totals.tokens)}</b><br>Rank: <b>${rank(w.totals.tokens)}</b></p>
   ${wall}
   <div class="cols">
     <div class="col"><h3>Top models</h3><ul>${list(b.models)}</ul></div>

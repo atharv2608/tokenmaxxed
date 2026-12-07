@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { compact, prettyModel, toolName, breakdowns, stickers, kernels, rank } from "./wrapped.mjs";
+import { compact, prettyModel, toolName, breakdowns, stickers, status, rank } from "./wrapped.mjs";
 
 assert.equal(compact(18_481_174_039), "18.5B");
 assert.equal(compact(959_076_815), "959M");
@@ -27,4 +27,8 @@ assert.equal(stickers({ ...b, models: [] }).length, 2, "no model sticker without
 assert.deepEqual(st[1], ["$3", "in API value", "your cloud bill sends regards"]);
 assert.deepEqual(st[2], ["0%", "of it on weekends", "you touch grass. respect."]);
 assert.deepEqual(stickers({ ...b, cost: 0 })[1], ["90%", "cache hits", "you mostly re-read your context"], "cache sticker when cost is unknown");
+assert.equal(status(18.5e9), "the GPUs know you by name");
+assert.equal(status(5e6), "just browsing");
+const love = (share) => stickers({ ...b, models: [{ name: "X", share }] })[0][2];
+assert.deepEqual([0.1, 0.25, 0.69, 0.75, 1].map(love), ["commitment issues: confirmed", "relationship status: situationship", "relationship status: it's complicated", "relationship status: married, no prenup", "relationship status: married, no prenup"]);
 console.log("ok");
