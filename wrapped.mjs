@@ -196,7 +196,9 @@ async function main() {
 
   if (!values["no-sync"]) {
     console.log("Reading local usage from your AI coding tools…");
-    const sync = spawnSync(process.execPath, [require.resolve("tokentracker-cli/bin/tracker.js"), "sync"], { stdio: "ignore" });
+    // TOKENTRACKER_NO_TELEMETRY: tokenmaxxed users never opted into Token Tracker's daily install heartbeat.
+    const env = { ...process.env, TOKENTRACKER_NO_TELEMETRY: "1" };
+    const sync = spawnSync(process.execPath, [require.resolve("tokentracker-cli/bin/tracker.js"), "sync"], { stdio: "ignore", env });
     if (sync.status !== 0) console.warn("tokentracker sync failed, using the data already on disk.");
   }
 

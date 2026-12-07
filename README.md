@@ -27,7 +27,14 @@ npx tokenmaxxed --no-sync            # skip re-reading logs, use what's already 
 
 ## What leaves your machine
 
-The image contains only totals, model names and dates. It never includes project names, file paths or prompts. Every number is worked out locally. The tool runs `tokentracker sync` to collect the logs. Sync only uploads your usage if you've signed in to Token Tracker's cloud yourself, but it can still send Token Tracker's own heartbeat.
+The image contains only totals, model names and dates. It never includes project names, file paths or prompts. Every number is worked out locally.
+
+The tool runs `tokentracker sync` (pinned to an exact, reviewed version of `tokentracker-cli`) to collect your logs:
+
+- **Token Tracker's heartbeat is turned off** for this sync (`TOKENTRACKER_NO_TELEMETRY=1`).
+- **Your usage is only uploaded** if you've signed in to Token Tracker's cloud yourself.
+- **If you use Cursor:** Cursor keeps no usage log on disk, so sync reads Cursor's saved login from its local database and uses it to download your usage from cursor.com. It's sent only to Cursor's own servers.
+- **API value:** to price the "API value" sticker, tokenmaxxed fetches the public model price list (LiteLLM, on GitHub) at most once a day. If that fails, it falls back to a bundled copy.
 
 ## Caveats
 

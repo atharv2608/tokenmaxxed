@@ -1,6 +1,6 @@
 {
   "name": "tokenmaxxed",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Your year in AI tokens, tokenmaxxed: a Wrapped-style card of your AI coding usage in one command.",
   "keywords": [
     "wrapped",
@@ -37,6 +37,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "tokentracker-cli": "~0.96.1"
+    "tokentracker-cli": "0.96.4"
   }
 }
